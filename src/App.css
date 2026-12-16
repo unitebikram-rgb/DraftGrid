@@ -42,66 +42,73 @@
 }
 
 .app .alert {
-  position: relative;
-  z-index: 1;
-  margin: 0.75rem 1rem;
+  position: fixed;
+  z-index: 1200;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  width: min(440px, calc(100vw - 2rem));
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
   padding: 0.75rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.375rem;
+  border: 1px solid #cfe0fb;
+  border-radius: 0.75rem;
+  background-color: #eaf2ff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
 }
 
 .app .alert.alert-success {
   color: #0f5132;
-  background-color: #d1e7dd;
-  border-color: #a3cfbb;
+  border-left: 4px solid #198754;
 }
 
 .app .alert.alert-info {
   color: #055160;
-  background-color: #cff4fc;
-  border-color: #9eeaf9;
+  border-left: 4px solid #0d6efd;
 }
 
 .app .alert.alert-warning {
-  color: #0011ff;
-  background-color: #fff3cd;
-  border-color: #ffecb5;
-}
-
-.app:not(.dark-mode) .alert.alert-warning {
   color: #664d03;
-  background-color: #fff3cd;
-  border-color: #ffecb5;
+  border-left: 4px solid #d99000;
 }
 
 .app .alert.alert-danger {
   color: #842029;
-  background-color: #f8d7da;
-  border-color: #f1aeb5;
+  border-left: 4px solid #dc3545;
+}
+
+.app .alert > strong {
+  font-weight: 600;
 }
 
 .app.dark-mode .alert.alert-success {
   color: #d1e7dd;
-  background-color: #183c2d;
-  border-color: #285d46;
+  border-color: #385577;
+  background-color: #22334b;
 }
 
 .app.dark-mode .alert.alert-info {
   color: #cff4fc;
-  background-color: #16414a;
-  border-color: #23616d;
+  border-color: #385577;
+  background-color: #22334b;
 }
 
 .app.dark-mode .alert.alert-warning {
   color: #fff3cd;
-  background-color: #0d6efd;
-  border-color: #806b1d;
+  border-color: #385577;
+  background-color: #22334b;
 }
 
 .app.dark-mode .alert.alert-danger {
   color: #f8d7da;
-  background-color: #eb061d;
-  border-color: #77343b;
+  border-color: #385577;
+  background-color: #22334b;
+}
+
+.app.dark-mode .alert .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
 }
 
 .app .navbar-brand {
@@ -826,6 +833,16 @@
   }
 
   @media (min-width: 768px) {
+    .app .navbar > .container-fluid {
+      display: flex;
+      max-width: 1072px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      margin-right: auto;
+      margin-left: auto;
+    }
+
     .desktop-nav-items {
       display: flex;
     }
@@ -838,9 +855,6 @@
       display: none;
     }
 
-    .mobile-drawer-backdrop {
-      display: none;
-    }
   }
 
   .mobile-drawer-backdrop {
@@ -987,24 +1001,6 @@
     }
   }
 
-  .app .alert.alert-warning {
-    color: #664d03;
-    background-color: #fff3cd;
-    border-color: #ffecb5;
-  }
-
-  .app.dark-mode .alert.alert-warning {
-    color: #ffecb5;
-    background-color: #3b3422;
-    border-color: #66572c;
-  }
-
-  .app.dark-mode .alert.alert-danger {
-    color: #f8d7da;
-    background-color: #3b2428;
-    border-color: #77343b;
-  }
-
   @media (max-width: 640px) {
     .find-replace-controls {
       grid-template-columns: 1fr;
@@ -1021,5 +1017,14 @@
     .spelling-suggestion {
       grid-template-columns: 1fr;
       gap: 0.4rem;
+    }
+  }
+
+  /* Override Bootstrap's important drawer utility on desktop. */
+  @layer components {
+    @media (min-width: 768px) {
+      .app .navbar > .container-fluid > .mobile-drawer-backdrop {
+        display: none !important;
+      }
     }
   }
