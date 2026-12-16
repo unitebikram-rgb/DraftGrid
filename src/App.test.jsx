@@ -235,6 +235,64 @@ test('copies and pastes text using the browser clipboard', async () => {
   }
 });
 
+test('focuses the editor and explains native paste when clipboard access is denied', async () => {
+  const clipboardDescriptor = Object.getOwnPropertyDescriptor(
+    navigator,
+    'clipboard',
+  );
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: {
+      readText: vi.fn().mockRejectedValue(new Error('Clipboard access denied')),
+    },
+  });
+
+  try {
+    render(<App />);
+    const textarea = screen.getByLabelText('Your text');
+    fireEvent.click(screen.getByRole('button', { name: 'Paste text' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Tap the text box, then use your device's Paste option.",
+    );
+    expect(textarea).toHaveFocus();
+  } finally {
+    if (clipboardDescriptor) {
+      Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+    } else {
+      delete navigator.clipboard;
+    }
+  }
+});
+
+test('explains native paste when the clipboard API is unavailable', async () => {
+  const clipboardDescriptor = Object.getOwnPropertyDescriptor(
+    navigator,
+    'clipboard',
+  );
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: {},
+  });
+
+  try {
+    render(<App />);
+    const textarea = screen.getByLabelText('Your text');
+    fireEvent.click(screen.getByRole('button', { name: 'Paste text' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Tap the text box, then use your device's Paste option.",
+    );
+    expect(textarea).toHaveFocus();
+  } finally {
+    if (clipboardDescriptor) {
+      Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+    } else {
+      delete navigator.clipboard;
+    }
+  }
+});
+
 test('downloads text as plain text and Markdown with matching filenames', () => {
   const createObjectURL = vi.fn(() => 'blob:draftgrid-test');
   const revokeObjectURL = vi.fn();

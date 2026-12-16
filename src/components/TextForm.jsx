@@ -96,6 +96,7 @@ export default function TextForm(props) {
   const [correctionPreview, setCorrectionPreview] = useState(null);
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
+  const editorRef = useRef(null);
   const textRef = useRef(text);
   const historyRef = useRef([text]);
   const historyIndexRef = useRef(0);
@@ -221,13 +222,26 @@ export default function TextForm(props) {
     props.showAlert("Extra spaces removed.", "success");
   };
 
+  const showManualPasteInstructions = () => {
+    editorRef.current?.focus();
+    props.showAlert(
+      "Tap the text box, then use your device's Paste option.",
+      "info",
+    );
+  };
+
   const handlePasteClick = async () => {
+    if (!navigator.clipboard?.readText) {
+      showManualPasteInstructions();
+      return;
+    }
+
     try {
       const pastedText = await navigator.clipboard.readText();
       commitText(pastedText);
       props.showAlert("Text pasted from clipboard.", "success");
-    } catch (error) {
-      props.showAlert("Unable to paste text.", "danger");
+    } catch {
+      showManualPasteInstructions();
     }
   };
 
@@ -418,6 +432,7 @@ export default function TextForm(props) {
           </span>
         </div>
         <textarea
+          ref={editorRef}
           className="form-control"
           value={text}
           onChange={(event) =>
