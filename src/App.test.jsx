@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
 
@@ -51,7 +51,7 @@ test('shows an alert when the theme changes', () => {
   const mobileThemeToggle = document.querySelector('.mobile-theme-toggle');
   const desktopThemeToggle = document.querySelector('.desktop-theme-toggle');
   expect(mobileThemeToggle.closest('dialog')).toBeNull();
-  expect(desktopThemeToggle.closest('dialog')).not.toBeNull();
+  expect(desktopThemeToggle.closest('.desktop-nav-items')).not.toBeNull();
   expect(document.querySelector('.navbar-toggler')).toBeInTheDocument();
 
   fireEvent.click(mobileThemeToggle);
@@ -61,6 +61,26 @@ test('shows an alert when the theme changes', () => {
     'Switch to light mode',
   );
   expect(screen.getByRole('alert')).toHaveTextContent('Dark mode enabled.');
+});
+
+test('closes the mobile drawer after navigating and on Escape', () => {
+  render(<App />);
+  const menuButton = document.querySelector('.navbar-toggler');
+  fireEvent.click(menuButton);
+
+  const drawer = screen.getByRole('dialog', { name: 'Menu' });
+  expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  expect(drawer.parentElement).toHaveClass('is-open');
+  fireEvent.click(within(drawer).getByRole('link', { name: 'About' }));
+  expect(
+    screen.getByRole('heading', { name: 'Text work, without the clutter.' }),
+  ).toBeInTheDocument();
+  expect(drawer.parentElement).not.toHaveClass('is-open');
+  expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(menuButton);
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(drawer.parentElement).not.toHaveClass('is-open');
 });
 
 test('uses the bundled dictionary and lets users select spelling suggestions', async () => {
@@ -280,7 +300,11 @@ test('disables text actions when the editor is empty', () => {
 
 test('shows product and privacy information on the About route', () => {
   render(<App />);
-  fireEvent.click(screen.getByText('About'));
+  fireEvent.click(
+    within(document.querySelector('.desktop-nav-items')).getByRole('link', {
+      name: 'About',
+    }),
+  );
   expect(
     screen.getByRole('heading', { name: 'Text work, without the clutter.' }),
   ).toBeInTheDocument();

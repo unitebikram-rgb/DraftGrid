@@ -758,8 +758,30 @@
     gap: 0.55rem;
   }
 
-  .app .drawer-body .desktop-theme-toggle {
+  .desktop-nav-items {
     display: none;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .desktop-nav-link {
+    color: #334155;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .desktop-nav-link:hover,
+  .desktop-nav-link.active {
+    color: #0d6efd;
+  }
+
+  .dark-mode .desktop-nav-link {
+    color: #d3dae2;
+  }
+
+  .dark-mode .desktop-nav-link:hover,
+  .dark-mode .desktop-nav-link.active {
+    color: #a9cbff;
   }
 
   .app .navbar-actions .theme-toggle-button,
@@ -804,12 +826,164 @@
   }
 
   @media (min-width: 768px) {
+    .desktop-nav-items {
+      display: flex;
+    }
+
     .app .navbar-actions .mobile-theme-toggle {
       display: none;
     }
 
-    .app .drawer-body .desktop-theme-toggle {
-      display: inline-flex;
+    .app .navbar-actions .navbar-toggler {
+      display: none;
+    }
+
+    .mobile-drawer-backdrop {
+      display: none;
+    }
+  }
+
+  .mobile-drawer-backdrop {
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.38);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 260ms ease,
+      visibility 0s linear 280ms;
+  }
+
+  .mobile-drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .mobile-drawer-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    width: min(86vw, 360px);
+    height: 100%;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+    padding: 1.25rem;
+    color: #1e293b;
+    border-left: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    box-shadow: -16px 0 42px rgba(15, 23, 42, 0.18);
+    transform: translateX(100%);
+    transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .mobile-drawer-backdrop.is-open .mobile-drawer-panel {
+    transform: translateX(0);
+  }
+
+  .mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .mobile-drawer-header h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .mobile-drawer-close {
+    display: inline-flex;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.65rem;
+    background-color: #ffffff;
+  }
+
+  .mobile-drawer-close:hover {
+    color: #0d6efd;
+    border-color: #0d6efd;
+    background-color: #f1f6ff;
+  }
+
+  .mobile-drawer-links {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-drawer-link {
+    display: block;
+    padding: 0.8rem 0.9rem;
+    color: #334155;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-drawer-link:hover,
+  .mobile-drawer-link.active {
+    color: #0b5ed7;
+    background-color: #eaf2ff;
+  }
+
+  .app.dark-mode .mobile-drawer-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  .app.dark-mode .mobile-drawer-panel {
+    color: #f1f5f9;
+    border-color: #3a424d;
+    background-color: #222831;
+    box-shadow: -16px 0 42px rgba(0, 0, 0, 0.36);
+  }
+
+  .app.dark-mode .mobile-drawer-header {
+    border-color: #3a424d;
+  }
+
+  .app.dark-mode .mobile-drawer-header h2 {
+    color: #f8fafc;
+  }
+
+  .app.dark-mode .mobile-drawer-close {
+    color: #e2e8f0;
+    border-color: #59636f;
+    background-color: #272e37;
+  }
+
+  .app.dark-mode .mobile-drawer-link {
+    color: #d3dae2;
+  }
+
+  .app.dark-mode .mobile-drawer-link:hover,
+  .app.dark-mode .mobile-drawer-link.active {
+    color: #a9cbff;
+    background-color: #2a3442;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-drawer-backdrop,
+    .mobile-drawer-panel {
+      transition-duration: 0.01ms;
     }
   }
 

@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDarkMode } from "./DarkMode";
 import { useAlert } from "./Alert";
 
@@ -58,12 +58,66 @@ export default function Navbar({
 }) {
   const { darkMode, toggleTheme } = useDarkMode();
   const { showAlert } = useAlert();
+  const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const drawerRef = useRef(null);
 
   const handleThemeToggle = () => {
     const nextMode = !darkMode;
     toggleTheme();
     showAlert(`${nextMode ? "Dark" : "Light"} mode enabled.`, "warning");
   };
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab" || !drawerRef.current) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        drawerRef.current.querySelectorAll('a[href], button:not([disabled])'),
+      ).filter(
+        (element) =>
+          element.tabIndex >= 0 && getComputedStyle(element).display !== "none",
+      );
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <nav className="navbar md:navbar-expand bg-1">
@@ -72,6 +126,37 @@ export default function Navbar({
           {brand}
         </Link>
         <div className="navbar-actions">
+          <div className="desktop-nav-items" aria-label="Main navigation">
+            <Link
+              className={
+                location.pathname === "/"
+                  ? "desktop-nav-link active"
+                  : "desktop-nav-link"
+              }
+              aria-current={location.pathname === "/" ? "page" : undefined}
+              to="/"
+            >
+              Home
+            </Link>
+            <Link
+              className={
+                location.pathname === "/about"
+                  ? "desktop-nav-link active"
+                  : "desktop-nav-link"
+              }
+              aria-current={
+                location.pathname === "/about" ? "page" : undefined
+              }
+              to="/about"
+            >
+              {aboutText}
+            </Link>
+            <ThemeToggleButton
+              darkMode={darkMode}
+              onClick={handleThemeToggle}
+              className="desktop-theme-toggle"
+            />
+          </div>
           <ThemeToggleButton
             darkMode={darkMode}
             onClick={handleThemeToggle}
@@ -80,8 +165,9 @@ export default function Navbar({
           <button
             className="btn-icon navbar-toggler"
             type="button"
-            data-bs-toggle="drawer"
-            data-bs-target="#navbarDrawer"
+            onClick={() => setIsMenuOpen(true)}
+            ref={menuButtonRef}
+            aria-expanded={isMenuOpen}
             aria-controls="navbarDrawer"
             aria-label="Toggle navigation"
           >
@@ -99,42 +185,83 @@ export default function Navbar({
             </svg>
           </button>
         </div>
-        <dialog
-          className="drawer drawer-end"
-          id="navbarDrawer"
-          aria-labelledby="navbarDrawerLabel"
+        <div
+          className={`mobile-drawer-backdrop${isMenuOpen ? " is-open" : ""}`}
+          onClick={closeMenu}
+          aria-hidden={!isMenuOpen}
+          inert={!isMenuOpen}
         >
-          <div className="drawer-header">
-            <h5 className="drawer-title" id="navbarDrawerLabel">
-              Menu
-            </h5>
-            <button
-              type="button"
-              className="btn-close"
-              data-bs-dismiss="drawer"
-              aria-label="Close"
-            ></button>
+          <div
+            className="mobile-drawer-panel"
+            id="navbarDrawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="navbarDrawerLabel"
+            ref={drawerRef}
+            onClick={(event) => event.stopPropagation()}
+            tabIndex={-1}
+          >
+            <div className="mobile-drawer-header">
+              <h2 id="navbarDrawerLabel">Menu</h2>
+              <button
+                type="button"
+                className="mobile-drawer-close"
+                onClick={closeMenu}
+                ref={closeButtonRef}
+                aria-label="Close menu"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m4 4 10 10M14 4 4 14" />
+                </svg>
+              </button>
+            </div>
+            <nav aria-label="Main navigation">
+              <ul className="mobile-drawer-links">
+                <li>
+                  <Link
+                    className={
+                      location.pathname === "/"
+                        ? "mobile-drawer-link active"
+                        : "mobile-drawer-link"
+                    }
+                    aria-current={location.pathname === "/" ? "page" : undefined}
+                    onClick={closeMenu}
+                    tabIndex={isMenuOpen ? 0 : -1}
+                    to="/"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    className={
+                      location.pathname === "/about"
+                        ? "mobile-drawer-link active"
+                        : "mobile-drawer-link"
+                    }
+                    aria-current={
+                      location.pathname === "/about" ? "page" : undefined
+                    }
+                    onClick={closeMenu}
+                    tabIndex={isMenuOpen ? 0 : -1}
+                    to="/about"
+                  >
+                    {aboutText}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           </div>
-          <div className="drawer-body mb-2 md:mb-0">
-            <ul className="nav navbar-nav me-auto">
-              <li className="nav-item">
-                <Link className="nav-link active" aria-current="page" to="/">
-                  Home
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link" to="/about">
-                  {aboutText}
-                </Link>
-              </li>
-            </ul>
-            <ThemeToggleButton
-              darkMode={darkMode}
-              onClick={handleThemeToggle}
-              className="desktop-theme-toggle"
-            />
-          </div>
-        </dialog>
+        </div>
       </div>
     </nav>
   );
