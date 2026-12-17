@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DraftGrid</title>
+  </head>
+  <body>
+    <noscript>
+      <p>JavaScript is required to use DraftGrid.</p>
+      <p><a href="/DraftGrid/">Open DraftGrid</a></p>
+    </noscript>
+    <script>
+      (function () {
+        var basePath = "/DraftGrid/";
+        var path = window.location.pathname;
+        if (path.indexOf(basePath) === 0) {
+          var route = path.slice(basePath.length).replace(/^\/+|\/+$/g, "");
+          window.location.replace(basePath + "?/" + route + window.location.search);
+        } else {
+          window.location.replace(basePath);
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -5,6 +5,7 @@ import DarkMode from "./components/DarkMode";
 import Navbar from "./components/Navbar";
 import TextForm from "./components/TextForm";
 import Alert, { AlertProvider, useAlert } from "./components/Alert";
+import Seo from "./components/Seo";
 
 function AppContent() {
   const { showAlert } = useAlert();
@@ -12,13 +13,14 @@ function AppContent() {
   return (
     <>
       <Navbar brand="DraftGrid" className="navbar-brand" />
+      <Seo />
       <Alert />
       <div className="container">
         <Routes>
           <Route
             exact path="/"
             element={
-              <TextForm heading="Your text, refined." showAlert={showAlert} />
+              <TextForm heading="Free online text editor" showAlert={showAlert} />
             }
           />
           <Route exact path="/about" element={<About />} />
