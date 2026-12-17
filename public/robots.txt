@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://draftgrid-787a7.web.app/sitemap.xml
